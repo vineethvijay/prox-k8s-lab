@@ -3,10 +3,31 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-    commit-message:
-      prefix: "actions"
+      interval: "cron"
+      cronjob: "0 7 * * *"
+      timezone: "Europe/Amsterdam"
+    cooldown:
+      default-days: 0
     groups:
       github-actions:
         patterns:
           - "*"
+
+  - package-ecosystem: "helm"
+    directories:
+      - "/helm/charts/*"
+    schedule:
+      interval: "cron"
+      cronjob: "0 7 * * *"
+      timezone: "Europe/Amsterdam"
+    open-pull-requests-limit: 20
+    cooldown:
+      default-days: 0
+    groups:
+      helm-charts-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
+      helm-charts-major:
+        update-types:
+          - "major"
