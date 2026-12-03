@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/twin/gatus
-  tag: v5.35.0
+  tag: v5.38.0
 
 containerPort: 8080
 
