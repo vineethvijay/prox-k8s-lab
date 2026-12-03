@@ -1,0 +1,53 @@
+# Auto-approve + squash-merge Dependabot PRs once required checks pass.
+# dependabot.yml has no auto-merge flag — this workflow is the supported path.
+#
+# One-time repo toggles (I cannot set these):
+# • Settings → General → Pull Requests → Allow auto-merge
+# • Settings → Actions → General → Workflow permissions
+#   → Allow GitHub Actions to create and approve pull requests
+#
+# Grouped majors (docker-major / helm-charts-major) stay manual.
+# pull_request (not pull_request_target); no checkout of PR code.
+name: Dependabot auto-merge
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  automerge:
+    name: Approve and auto-merge
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Skip grouped majors
+        id: gate
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          set -euo pipefail
+          if [[ "$TITLE" == *"-major group"* ]]; then
+            echo "eligible=false" >> "$GITHUB_OUTPUT"
+            echo "manual review: $TITLE"
+          else
+            echo "eligible=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Approve
+        if: steps.gate.outputs.eligible == 'true'
+        continue-on-error: true
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh pr review --approve "$PR_URL"
+
+      - name: Enable auto-merge (squash)
+        if: steps.gate.outputs.eligible == 'true'
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh pr merge --auto --squash "$PR_URL"
