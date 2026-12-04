@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: kopia/kopia
-  tag: "20260224.0.42919"
+  tag: "20261110.0.231742"
 
 # Kopia repository password — override in values-secret.yaml
 repositoryPassword: "CHANGE_ME"
