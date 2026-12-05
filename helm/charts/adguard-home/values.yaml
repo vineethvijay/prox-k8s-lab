@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: adguard/adguardhome
-  tag: "v0.107.61"
+  tag: "v1.0.1"
 
 containerPort: 3000
 
